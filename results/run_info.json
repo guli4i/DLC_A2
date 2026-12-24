@@ -1,0 +1,15 @@
+{
+  "seed": 42,
+  "max_length": 28,
+  "gru_threshold": 0.9379450082778931,
+  "baseline_threshold": 0.8346562854000428,
+  "best_epoch": 4,
+  "best_validation_AP": 0.9894808295766513,
+  "training_seconds": 165.18417425500002,
+  "device": "cpu",
+  "python": "3.13.18",
+  "pandas": "2.2.3",
+  "numpy": "2.4.6",
+  "sklearn": "1.6.1",
+  "torch": "2.14.1+cpu"
+}
