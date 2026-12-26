@@ -1,6 +1,7 @@
-torch
-numpy
-pandas
-scikit-learn
-matplotlib
-joblib
+# Python 3.13, Google Colab, CPU
+torch==2.14.1
+numpy==2.4.6
+pandas==2.2.3
+scikit-learn==1.6.1
+matplotlib==3.10.0
+joblib==1.6.0
