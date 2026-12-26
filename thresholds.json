@@ -1,0 +1,7 @@
+{
+  "note": "All thresholds maximise F1 on the validation split. They are also stored inside each model file.",
+  "url_cnn": 0.2659964859485626,
+  "url_tfidf_baseline": 0.14563663041403885,
+  "hdfs_gru": 0.9379450082778931,
+  "hdfs_count_baseline": 0.8346562854000428
+}
