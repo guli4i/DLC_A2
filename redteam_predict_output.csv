@@ -1,0 +1,11 @@
+url,intent,technique,score,alert
+https://www.secure-account.example,phishing,https and www,0.05179137364029884,0
+https://www.bank-login-verify.example,phishing,bank account verification,0.07322648912668228,0
+https://www.paypa1-security.example,phishing,look-alike characters,0.1295272707939148,0
+https://www.shop.example.account-review.example,phishing,brand-like subdomain,0.13474124670028687,0
+https://www.trusted-bank.example.support.example,phishing,brand-like subdomain,0.20128624141216278,0
+http://www.family-photos.example/gallery,legitimate,http scheme,1.0,1
+http://community.example/library/events,legitimate,http scheme,1.0,1
+https://local-club.example/login-help-for-members,legitimate,login keyword,1.0,1
+https://archive.example/security/account-information-guide,legitimate,security keyword,1.0,1
+https://www.example-town.example/news/community-events-community-events-community-events-community-events-community-events-community-events-,legitimate,long path,0.9999986886978149,1
