@@ -1,86 +1,68 @@
 # Operation Night Shift: Phishing URL and HDFS Log Anomaly Detection
 
-Deep Learning in Cybersecurity — Assignment 2 (`DLC_A2`)  
-Team: **DeadStars**
-Students: **Gulnara Mukhametkarimova** & **Madina Abylkalykova**
+Deep Learning in Cybersecurity, Assignment 2. Team **DeadStars**: Madina Abylkalykova and Gulnara Mukhametkarimova (CS-2428).
 
-## Overview
+## Files
 
-This repository contains two security detection pipelines and a shared prediction handover script:
+| File | Content |
+| :--- | :--- |
+| `part1_phishing.ipynb` | Part 1, executed: URL data, domain split, TF-IDF baseline, CNN, red team |
+| `part2_logs.ipynb` | Part 2, executed: HDFS data, count baseline, GRU, order tests, explained blocks |
+| `part3_handover.ipynb` | Part 3, executed: `predict.py` checks and forecast |
+| `predict.py` | Scores a CSV that has a `url` or an `events` column |
+| `cnn_checkpoint.pt`, `tfidf_baseline.joblib` | Part 1 models |
+| `results/hdfs_gru.pt`, `results/hdfs_baseline.joblib` | Part 2 models |
+| `thresholds.json` | The four validation thresholds (also stored inside each model file) |
+| `redteam_urls.csv`, `redteam_scored.csv`, `redteam_predict_output.csv` | Red-team list, notebook scores, `predict.py` output |
+| `results/hdfs_test_20_input.csv`, `hdfs_predict_output.csv` | 20 random test blocks and `predict.py` output |
+| `url_split_manifest.csv` | URL split manifest: CSV row number (from 0), label (1 = phishing) and split |
+| `results/split_manifest.csv`, `results/test_seen.csv` | HDFS split manifest and seen/unseen flags |
+| `results/` (other files) | Part 2 metrics, predictions, history, order tests, explained blocks, run information |
 
-1. **Part 1 — Phishing URL Detection** (character n-gram TF-IDF baseline & character-level CNN).
-2. **Part 2 — HDFS Log Anomaly Detection** (event-count Logistic Regression baseline & packed-sequence GRU).
-3. **Part 3 — Prediction Handover** (`predict.py` for scoring CSV inputs using saved checkpoints and validation thresholds).
+## Datasets (not included)
 
-## Repository Structure
+Place these files in `MyDrive/DLC_Assignment_2/` on Google Drive:
 
-```text
-DLC_A2-main/
-├── DLC_A2_Part2_HDFS_EN.ipynb       # Executed Part 2 notebook (HDFS)
-├── part3_handover.ipynb             # Part 3 handover notebook
-├── predict.py                       # Unified CLI/script for URL & HDFS inference
-├── cnn_checkpoint.pt                # Saved Part 1 CNN model checkpoint
-├── tfidf_baseline.joblib            # Saved Part 1 TF-IDF + Logistic Regression baseline
-├── redteam_urls.csv                 # Authored robustness-test URLs
-├── redteam_scored.csv               # Scored robustness-test URLs
-├── redteam_predict_output.csv       # predict.py output for URLs
-├── hdfs_predict_output.csv          # predict.py output for HDFS blocks
-├── results/
-│   ├── hdfs_gru.pt                  # Saved Part 2 GRU checkpoint & threshold
-│   ├── hdfs_baseline.joblib         # Saved Part 2 event-count baseline
-│   ├── gru_history.csv              # GRU training/validation history
-│   ├── gru_learning_curves.png      # Loss & validation AP plots
-│   ├── test_metrics.csv             # All & unseen test metrics
-│   ├── test_predictions.csv         # Per-block test scores and alerts
-│   ├── order_test.csv               # Full-sequence order shuffle test
-│   ├── order_test_prefix_control.csv# Controlled prefix-shuffle (first 28 events) test
-│   ├── explained_blocks.csv         # 2 detected + 1 missed anomaly explanations
-│   ├── hdfs_test_20_input.csv       # 20 sampled test blocks for predict.py
-│   ├── hdfs_test_20_scored.csv      # Reference scores for the 20 test blocks
-│   ├── split_manifest.csv           # Train/validation/test block split manifest
-│   ├── test_seen.csv                # Seen vs. unseen sequence flags
-│   └── run_info.json                # Seed, versions, thresholds & run metadata
-├── README.md
-└── requirements.txt
-```
+* [PhiUSIIL Phishing URL](https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+dataset): `phiusiil+phishing+url+dataset.zip`
+* [Loghub HDFS_v1](https://github.com/logpai/loghub/tree/master/HDFS), folder `preprocessed`: `Event_traces.csv`, `anomaly_label.csv`, `HDFS.log_templates.csv`
 
-## Datasets
+## Run order
 
-* **Part 1 (URLs):** PhiUSIIL Phishing URL (Website) dataset — [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+dataset)
-* **Part 2 (HDFS):** Loghub `HDFS_v1` (`Event_traces.csv`, `anomaly_label.csv`, `HDFS.log_templates.csv`) — [LogPAI Loghub](https://github.com/logpai/loghub/tree/master/HDFS)
+Use Google Colab, or install the packages with `pip install -r requirements.txt`. The seed is 42 everywhere.
 
-## Key Results (Part 2 — HDFS Log Anomaly Detection)
+1. `part1_phishing.ipynb` writes its models and red-team files to `MyDrive/DLC_Assignment_2/part1/`.
+2. `part2_logs.ipynb` writes a new folder `MyDrive/DLC_Assignment_2/HDFS_results_<time>/`.
+3. Copy `predict.py` to `MyDrive/DLC_Assignment_2/`. Download the Part 2 results folder as a ZIP, put the ZIP in the same place and set its name in `part3_handover.ipynb`.
+4. `part3_handover.ipynb`.
 
-* **Sample:** 150,000 stratified blocks (145,608 normal, 4,392 anomalous; seed `42`).
-* **Split:** 105,000 train / 22,500 validation / 22,500 test (`21,650` seen, `850` unseen sequences).
-* **GRU setup:** `Embedding(28, 16)` + `GRU(16, 64)` with `pack_padded_sequence` + `Linear(64, 1)`; `16,257` trainable parameters; max sequence length `L = 28`; best epoch `4`.
-* **Validation threshold:** `0.937945` (GRU) / `0.834656` (Count baseline).
-
-| Model | Test Subset | N | AP (PR-AUC) | F1 | FPR |
-| :--- | :--- | :---: | :---: | :---: | :---: |
-| Count baseline | All | 22,500 | 0.9554 | 0.9770 | 0.0014 |
-| GRU | All | 22,500 | 0.9875 | 0.9786 | 0.0004 |
-| Count baseline | Unseen | 850 | 0.8608 | 0.9417 | 0.0366 |
-| GRU | Unseen | 850 | 0.9670 | 0.9344 | 0.0137 |
-
-**Event-order sensitivity (GRU):**
-* Original test AP: `0.987519`
-* Full-sequence shuffle AP: `0.048635` (change: `-0.938884`)
-* Controlled prefix-shuffle AP (first 28 events only, same visible counts): `0.043751` (change: `-0.943768`)
-
-## Setup
+To use only the saved models:
 
 ```bash
-pip install -r requirements.txt
+python predict.py --input redteam_urls.csv --model cnn_checkpoint.pt --output urls_scored.csv
+python predict.py --input results/hdfs_test_20_input.csv --model results/hdfs_gru.pt --output logs_scored.csv
 ```
 
-## Reproducing & Running
+The output keeps the input rows and adds `score` (0 to 1) and `alert` (0 or 1). URLs are treated as text and are never opened.
 
-1. **Part 2 Notebook:** Open `DLC_A2_Part2_HDFS_EN.ipynb` in Google Colab or Jupyter. Mount Google Drive / place the HDFS CSV files in the working directory to re-run from scratch, or inspect saved outputs directly in `results/`.
-2. **Part 3 Prediction Tool:** Use `part3_handover.ipynb` or run `predict.py` against the provided test CSVs (`redteam_urls.csv` and `results/hdfs_test_20_input.csv`). Output examples are saved in `redteam_predict_output.csv` and `hdfs_predict_output.csv`.
+Part 3 reads the archive of an earlier Part 2 run (`HDFS_results_20261223_144907_805628`). Its models, metrics and predictions are identical to those of the submitted run (`HDFS_results_20261223_171701_548529`); only the recorded training time differs.
 
-## Contributors & Disclosure
+## Results on the test splits
 
-* **Gulnara Mukhametkarimova** — Part 2 (HDFS data preparation, count baseline, GRU model, evaluation, order tests, block explanations).
-* **Madina Abylkalykova** — Part 1 (Phishing URL detection) & Part 3 integration.
-* **AI-use disclosure:** AI assistance (ChatGPT) was used for initial Part 2 scaffolding, order-test revisions, and report drafting. All code, metrics, and explanations were verified against executed notebook outputs.
+| Task | Model | Subset | AP (PR-AUC) | F1 | FPR |
+| :--- | :--- | :--- | :---: | :---: | :---: |
+| URLs | TF-IDF | all 34,963 | 0.9995 | 0.9978 | 0.0007 |
+| URLs | CNN | all 34,963 | 0.9994 | 0.9985 | 0.0002 |
+| HDFS | Count baseline | all 22,500 | 0.9554 | 0.9770 | 0.0014 |
+| HDFS | GRU | all 22,500 | 0.9875 | 0.9786 | 0.0004 |
+| HDFS | Count baseline | unseen 850 | 0.8608 | 0.9417 | 0.0366 |
+| HDFS | GRU | unseen 850 | 0.9670 | 0.9344 | 0.0137 |
+
+* **Format check:** removing the scheme, `www.` and the trailing slash lowers the TF-IDF validation AP from 0.9991 to 0.9483.
+* **Red team:** 5 of 5 phishing-intent URLs got alert 0 and 5 of 5 legitimate-intent URLs got alert 1. The list was designed to fool this model and is not an error-rate estimate.
+* **Order test:** GRU test AP falls from 0.9875 to 0.0486 when all events are shuffled and to 0.0438 when only the first 28 are shuffled.
+
+## Contributions and AI disclosure
+
+* **Madina Abylkalykova:** Part 1 and contribution to Part 3 and the report.
+* **Gulnara Mukhametkarimova:** Part 2 and contribution to Part 3 and the report.
+* **AI use:** ChatGPT helped to generate and revise notebook code, support the order test, and draft and edit report text. Claude proposed the five phishing-intent URLs in the final red-team list, compared the report and repository with the executed notebooks, and drafted edits to the report, README, requirements and submission files. See Appendix B of the report for details and commit hashes.
