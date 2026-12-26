@@ -65,4 +65,4 @@ Part 3 reads the archive of an earlier Part 2 run (`HDFS_results_20261223_144907
 
 * **Madina Abylkalykova:** Part 1 and contribution to Part 3 and the report.
 * **Gulnara Mukhametkarimova:** Part 2 and contribution to Part 3 and the report.
-* **AI use:** ChatGPT helped to generate and revise notebook code, support the order test, and draft and edit report text. Claude proposed the five phishing-intent URLs in the final red-team list, compared the report and repository with the executed notebooks, and drafted edits to the report, README, requirements and submission files. See Appendix B of the report for details and commit hashes.
+* **AI use:** ChatGPT helped to generate and revise notebook code, support the order test, and draft and edit report text. Claude compared the report and repository with the executed notebooks, and drafted edits to the report, README, requirements and submission files. See Appendix B of the report for details and commit hashes.
