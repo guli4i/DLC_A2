@@ -1,9 +1,7 @@
-"""Score URL or HDFS event CSV files using the team's saved CNN or GRU.
-
+"""
 Example:
   python predict.py --input redteam_urls.csv --output urls_scored.csv --model cnn_checkpoint.pt
-  python predict.py --input hdfs_test_20_input.csv --output logs_scored.csv --model hdfs_gru.pt
-Only load checkpoints created by the team from a trusted source.
+  python predict.py --input results/hdfs_test_20_input.csv --output logs_scored.csv --model results/hdfs_gru.pt
 """
 import argparse
 import ast
